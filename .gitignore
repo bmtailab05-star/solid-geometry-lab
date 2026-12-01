@@ -1,0 +1,6 @@
+*.hwp
+*.csv
+*.json
+web2/
+.DS_Store
+Thumbs.db

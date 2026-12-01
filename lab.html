@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>당기면 완성되는 입체도형 3D 실험실 · DIY 교구 체험</title>
+  <link rel="stylesheet" href="css/lab.css">
+</head>
+<body>
+  <!-- Studio Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">📐</div>
+      <div class="brand-text">
+        <h1>당기면 완성되는 입체도형 3D 실험실</h1>
+        <span>2022 개정 초등 수학과 성취기준 연계 · 평면 전개도 ↔ 3D 입체 변신 시뮬레이터</span>
+      </div>
+    </div>
+
+    <div class="topbar-links">
+      <button class="nav-pill" id="btn-open-standards">📘 성취기준 보기</button>
+      <button class="nav-pill accent" id="btn-open-print-tab">🖨️ 전개도 도안 인쇄</button>
+      <a class="nav-pill" href="guide.html" target="_blank">📖 DIY 가이드</a>
+      <a class="nav-pill" href="web/입체도형_DIY_교구_설명서.pdf" target="_blank">📄 PDF 설명서</a>
+      <a class="nav-pill" href="https://www.youtube.com/shorts/BmUZ8yaFT3I" target="_blank" rel="noopener">▶ 원본 쇼츠</a>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Interactive Studio -->
+  <main class="workspace">
+    <!-- Left Dock: Video Models & Custom Dimensions -->
+    <aside class="left-dock">
+      <div>
+        <div class="section-label">
+          <span>영상 속 입체도형 6종</span>
+          <span>클릭해 전환</span>
+        </div>
+        <div class="shape-list" id="shape-list"></div>
+      </div>
+
+      <div class="param-box" id="param-controls"></div>
+    </aside>
+
+    <!-- Center Stage: Live 3D Folding-Net Canvas + Tactile PULL Handle -->
+    <section class="stage-col">
+      <div class="stage-banner" id="stage-banner">
+        💡 오른쪽 PULL 손잡이나 하단 슬라이더를 당겨 평면 전개도가 입체로 변하는 순간을 관찰해 보세요!
+      </div>
+
+      <div class="viewport-wrap">
+        <div id="viewport"></div>
+
+        <!-- Camera & Display Toolbar -->
+        <div class="stage-toolbar">
+          <div class="tool-group">
+            <button class="tool-btn" data-cam="iso" title="입체 등각 시점">등각 뷰</button>
+            <button class="tool-btn" data-cam="top" title="위에서 내려다보기 (전개도 관찰)">위에서</button>
+            <button class="tool-btn" data-cam="front" title="정면에서 보기">정면</button>
+            <button class="tool-btn" data-cam="side" title="옆면에서 보기">측면</button>
+          </div>
+          <div class="tool-group">
+            <button class="tool-btn" id="toggle-xray">투명 X-Ray</button>
+            <button class="tool-btn active" id="toggle-strings">끈·구멍</button>
+            <button class="tool-btn active" id="toggle-numbers">면 번호</button>
+          </div>
+        </div>
+
+        <!-- Tactile Draggable PULL Tag Widget -->
+        <div class="pull-widget" title="노란 PULL 손잡이를 아래로 당겨 보세요!">
+          <div class="pull-widget-label">끈 당기기</div>
+          <div class="pull-track" id="pull-track">
+            <div class="pull-eyelet"></div>
+            <div class="pull-string-line" id="pull-string-line"></div>
+            <div class="pull-handle" id="pull-handle">
+              <strong>PULL</strong>
+              <span>▼</span>
+            </div>
+          </div>
+          <div class="pull-hint">아래로<br>드래그!</div>
+        </div>
+
+        <div class="orbit-hint">🖱️ 드래그: 360° 회전 · 휠: 확대/축소</div>
+        <div class="toast" id="toast"></div>
+      </div>
+
+      <!-- Precision Fold Dock -->
+      <div class="control-dock">
+        <div class="dock-top">
+          <div class="dock-status">
+            <span class="status-pill flat" id="fold-state-badge">평면 전개도 (2D)</span>
+            <span class="fold-pct" id="fold-pct">0%</span>
+          </div>
+          <div class="dock-quick-btns">
+            <button class="quick-btn" id="btn-flat">0% 펼치기</button>
+            <button class="quick-btn" id="btn-half">50% 반접기</button>
+            <button class="quick-btn" id="btn-solid">100% 완성</button>
+            <button class="quick-btn play" id="btn-play">▶ 자동 당기기</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <span class="slider-end">평면 전개도</span>
+          <input type="range" id="fold-slider" min="0" max="100" value="0" aria-label="끈 당기기 진행률">
+          <span class="slider-end">입체 완성</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Workbench Panel: Anatomy, Stickers & Quiz, 6-Step DIY, Printable Net -->
+    <aside class="right-panel">
+      <nav class="lab-tabs" role="tablist">
+        <button class="lab-tab active" data-tab="anatomy" role="tab">구조·수학</button>
+        <button class="lab-tab" data-tab="sticker" role="tab">초등 퀴즈</button>
+        <button class="lab-tab" data-tab="diy" role="tab">6단계 DIY</button>
+        <button class="lab-tab" data-tab="print" role="tab">도안 인쇄</button>
+      </nav>
+
+      <div class="tab-body">
+        <!-- Tab 1: Anatomy & Live Math -->
+        <div class="tab-pane active" id="pane-anatomy">
+          <div class="info-hero">
+            <span class="badge-chip" id="anatomy-badge">6단계 실 꿰기 대표 모델</span>
+            <h2 id="anatomy-title">육각뿔 (별 모양 DIY)</h2>
+            <p id="anatomy-summary"></p>
+          </div>
+
+          <div>
+            <div class="section-label">구성 요소 색으로 강조하기</div>
+            <div class="highlight-bar">
+              <button class="hl-btn active" data-highlight="none">전체 보기</button>
+              <button class="hl-btn" data-highlight="base">밑면 강조</button>
+              <button class="hl-btn" data-highlight="lateral">옆면 강조</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">초등 입체도형 구성 요소</div>
+            <div class="euler-grid">
+              <div class="stat-card">
+                <div class="k">면의 수</div>
+                <div class="v" id="metric-F">7</div>
+              </div>
+              <div class="stat-card">
+                <div class="k">모서리 수</div>
+                <div class="v" id="metric-E">12</div>
+              </div>
+              <div class="stat-card">
+                <div class="k">꼭짓점 수</div>
+                <div class="v" id="metric-V">7</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="euler-bar">
+            <span id="metric-rule">육각뿔 규칙: 면(6+1) · 모서리(6×2) · 꼭짓점(6+1)</span>
+          </div>
+
+          <div class="detail-list">
+            <div class="detail-row"><span>밑면</span><strong id="metric-base">-</strong></div>
+            <div class="detail-row"><span>옆면</span><strong id="metric-lateral">-</strong></div>
+            <div class="detail-row"><span id="metric-detailA-label">특징</span><strong id="metric-detailA-val">-</strong></div>
+            <div class="detail-row"><span id="metric-detailB-label">측정</span><strong id="metric-detailB-val">-</strong></div>
+          </div>
+
+          <div class="formula-note" id="metric-formula"></div>
+
+          <div class="tip-box">
+            <strong>💬 아이와 함께하는 발문 팁</strong>
+            <span id="anatomy-tip"></span>
+          </div>
+
+          <!-- 2022 개정 초등 수학과 교육과정 성취기준 카드 -->
+          <div class="curriculum-card">
+            <div class="curriculum-head">
+              <div>
+                <div class="curriculum-kicker">2022 개정 초등 수학과 교육과정</div>
+                <h3>📘 관련 초등 성취기준</h3>
+              </div>
+              <button class="btn-mini" id="btn-all-standards">전체 표</button>
+            </div>
+            <div id="shape-standards-list" class="std-list"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Elementary Level Quiz & Sticker Lab -->
+        <div class="tab-pane" id="pane-sticker">
+          <div id="quiz-box"></div>
+
+          <div class="sticker-card">
+            <h3>🎨 면에 스티커 붙이기 놀이</h3>
+            <p>아래 스티커를 고른 뒤 3D 화면의 면을 클릭해 붙여 보세요. 평면에 붙인 스티커가 끈을 당겼을 때 어디로 가는지 관찰할 수 있어요!</p>
+            <div class="sticker-palette" id="sticker-palette"></div>
+            <button class="btn-ghost" id="btn-clear-stickers" style="width:100%;">붙인 스티커 모두 지우기</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: 6-Step DIY Hexagonal Pyramid Walkthrough -->
+        <div class="tab-pane" id="pane-diy">
+          <div class="diy-intro">
+            영상 후반부(00:15~00:20)에 소개된 <strong>초록색 별 모양 육각뿔</strong> 제작 과정을 단계별로 클릭하면 3D 화면에서 실 꿰기 과정을 직접 시뮬레이션해 볼 수 있어요!
+          </div>
+          <div class="diy-nav">
+            <button class="btn-ghost" id="btn-diy-prev" style="flex:1;">← 이전 단계</button>
+            <button class="btn-primary" id="btn-diy-next" style="flex:1;">다음 단계 →</button>
+          </div>
+          <div class="diy-step-list" id="diy-step-list"></div>
+          <div class="tip-box">
+            <strong>⚠️ 가정 DIY 안전 &amp; 제작 꿀팁</strong>
+            구멍은 종이 끝에서 <strong>5~7mm 안쪽</strong>에 뚫어야 당길 때 찢어지지 않아요. 접는 선은 자와 다 쓴 볼펜으로 미리 눌러 접어두면 훨씬 부드럽게 접힙니다!
+          </div>
+        </div>
+
+        <!-- Tab 4: Printable DIY Net Generator -->
+        <div class="tab-pane" id="pane-print">
+          <div class="diy-intro">
+            현재 선택한 도형과 조절한 치수, 붙인 스티커 그대로 <strong>집에서 바로 오려 만들 수 있는 DIY 전개도 도안</strong>을 생성합니다!
+          </div>
+
+          <div class="print-preview-box" id="print-svg-preview"></div>
+
+          <label class="print-toggle">
+            <input type="checkbox" id="chk-print-color" checked>
+            색지 컬러 채우기 포함 (색지에 직접 인쇄할 때는 해제하세요)
+          </label>
+
+          <div class="print-actions">
+            <button class="btn-primary" id="btn-print-net">🖨️ A4 전개도 도안 인쇄하기</button>
+            <button class="btn-ghost" id="btn-download-svg">⬇️ SVG 도안 파일 다운로드</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 2022 개정 초등 수학과 성취기준 전체 매핑 모달 -->
+  <div class="modal-backdrop" id="standards-modal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="std-modal-title">
+      <div class="modal-header">
+        <div>
+          <div class="curriculum-kicker">교육부 고시 제2022-33호 [별책 8] 초등학교 수학과 교육과정</div>
+          <h2 id="std-modal-title">📘 초등 입체도형 실험실 · 2022 개정 성취기준 전체 보기</h2>
+        </div>
+        <button class="modal-close" id="btn-close-standards" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-filters" id="std-grade-filters">
+        <button class="filter-chip active" data-grade="all">전체 (초등 1~6)</button>
+        <button class="filter-chip" data-grade="초 1~2">🌱 초 1~2학년</button>
+        <button class="filter-chip" data-grade="초 3~4">🌿 초 3~4학년</button>
+        <button class="filter-chip" data-grade="초 5~6">🌳 초 5~6학년 (핵심)</button>
+      </div>
+      <div class="modal-body" id="standards-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/net-print.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
